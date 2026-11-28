@@ -456,8 +456,10 @@ tenir compte des accents ni de la casse (« chateauneuf » trouve
 « Châteauneuf-du-Pape »), un filtre par couleur s'ajoute, et les vins épuisés
 restent masqués sauf à cocher « Vins épuisés ». La fiche vin affiche, dans
 l'ordre : la photo de référence (celle de la première entrée) avec le stock et,
-en bas à droite, une icône d'emplacement (elle ouvre une fenêtre avec la photo
-de la zone, son indication et le plan) ; le descriptif du domaine ; les accords
+en bas à droite, une icône d'emplacement, *Localiser dans la cave* (elle ouvre une fenêtre
+avec d'abord chaque plan où le vin est rangé, entier, ses cases clignotant — la
+zone entière quand la case n'est pas connue, sans animation si l'appareil limite
+les animations —, puis la photo de chaque zone, son indication et sa vignette) ; le descriptif du domaine ; les accords
 mets-vins ; puis l'apogée, la note, la cote, les emplacements et les 10
 derniers mouvements. La fiche porte la barre *Sortir une bouteille* ; *Corriger le stock*, dans le bloc du stock,
 ouvre un inventaire physique — le nombre compté, l'écart annoncé avant d'enregistrer

@@ -577,3 +577,8 @@ select:focus-visible { outline: 3px solid var(--color-primary-container); outlin
 .years__label { font-size: 10px; color: var(--color-secondary); white-space: nowrap; }
 .years__count { font-size: 11px; font-weight: 600; color: var(--color-primary); }
 .stats-head--single { grid-template-columns: 1fr; }
+/* « Localiser dans la cave » : les cases du vin clignotent (fixes si l'appareil limite les animations). */
+@keyframes locate-blink { 50% { opacity: 0.25; } }
+.plan-view__zone-cell--locate, .plan-view__marker--locate { outline: 3px solid #c62828; outline-offset: 1px; z-index: 2; animation: locate-blink 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .plan-view__zone-cell--locate, .plan-view__marker--locate { animation: none; } }
+.wine-locator__list { margin: var(--space-xs) 0 0; padding-left: var(--space-md); font-size: 14px; }

@@ -105,7 +105,7 @@ it('membre : voit les emplacements et le détail des zones, mais aucun bouton ni
   expect(screen.queryByRole('button', { name: 'Ranger / déplacer' })).not.toBeInTheDocument();
   expect(screen.queryByRole('group', { name: 'D\'où sort-elle ?' })).not.toBeInTheDocument();
   // Seuls boutons, ouverts au membre : l'icône d'emplacement de l'en-tête et le détail de la zone « Garage ».
-  expect(screen.queryAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Voir l’emplacement', expect.stringContaining('Garage')]);
+  expect(screen.queryAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Localiser dans la cave', expect.stringContaining('Garage')]);
   await userEvent.click(section().getByRole('button', { name: /Garage/ }));
   expect(section().getByText('Au fond, derrière l’escalier')).toBeInTheDocument();
   expect(locations).not.toHaveBeenCalled();
@@ -222,12 +222,25 @@ describe('plan de la cave', () => {
     await waitFor(() => expect(move).toHaveBeenCalledWith('w1', expect.objectContaining({ to: { zoneId: 'z3', casier: 'C2', position: null } })));
   });
 
+  it('fenêtre « Emplacement » : le plan entier d’abord, les cases du vin clignotent', async () => {
+    mountPlaced();
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+    await userEvent.click(await screen.findByRole('button', { name: 'Localiser dans la cave' }));
+    const dialog = within(screen.getByRole('dialog', { hidden: true }));
+    const planImg = await dialog.findByRole('img', { name: 'Plan de la cave : Plan principal', hidden: true });
+    const view = planImg.closest('.plan-view')!;
+    const located = [...view.querySelectorAll('.plan-view__zone-cell--locate')].map((c) => c.textContent);
+    expect(located).toEqual(['Champagnes']);
+    expect(dialog.getByText('Casier C / Champagnes (C15) · 2 bouteilles')).toBeInTheDocument();
+  });
+
   it('fenêtre « Emplacement » : vignette, la toucher montre le plan entier', async () => {
     mountPlaced();
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
-    await userEvent.click(await screen.findByRole('button', { name: 'Voir l’emplacement' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Localiser dans la cave' }));
     const dialog = within(screen.getByRole('dialog', { hidden: true }));
     const thumb = await dialog.findByRole('img', { name: 'Plan : Casier C / Champagnes (C15)', hidden: true });
+    // Le plan de localisation est déjà là ; celui de la zone s'ajoute au toucher sur la vignette.
     expect(dialog.queryByRole('img', { name: 'Plan de la cave', hidden: true })).not.toBeInTheDocument();
     await userEvent.click(thumb.closest('button')!);
     expect(dialog.getByRole('img', { name: 'Plan de la cave', hidden: true })).toBeInTheDocument();
@@ -355,6 +368,6 @@ it('l’icône d’emplacement de l’en-tête ouvre la fenêtre avec la photo d
   vi.spyOn(api, 'getWine').mockResolvedValue(detail);
   mount();
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
-  await userEvent.click(await screen.findByRole('button', { name: 'Voir l’emplacement' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Localiser dans la cave' }));
   expect(await screen.findByRole('img', { name: 'Photo de la zone Garage' })).toBeInTheDocument();
 });

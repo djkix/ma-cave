@@ -1,5 +1,5 @@
 import { KeyboardEvent, MouseEvent, ReactNode, Ref, useState } from 'react';
-import { type CavePlan, type PlanMarker, type PlanSuggestion, planImageUrl } from '../lib/api-client';
+import { type CavePlan, type Place, type PlanMarker, type PlanSuggestion, planImageUrl } from '../lib/api-client';
 import { type CellBoxMap, type CellNameMap, cellCodeOf } from '../lib/grid';
 import { usePlans } from '../lib/locations';
 
@@ -54,8 +54,10 @@ const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRigh
  * case choisie, Échap pour la désélectionner, Entrée sur le plan pour poser au point
  * `home` une case choisie qui n'a pas encore de position.
  */
-export function PlanView({ src, plan, markers, highlightZoneId, highlightCell, pending, suggestions = [], openSuggestionId, cellNames, editCells, onPlanClick, onMarkerClick, onSuggestionClick, onCellClick, onCellPick, onPendingMove, onCancel, planRef, maxWidth, alt = 'Plan de la cave' }: {
+export function PlanView({ src, plan, markers, highlightZoneId, highlightCell, locate, pending, suggestions = [], openSuggestionId, cellNames, editCells, onPlanClick, onMarkerClick, onSuggestionClick, onCellClick, onCellPick, onPendingMove, onCancel, planRef, maxWidth, alt = 'Plan de la cave' }: {
   src: string; plan: Pick<CavePlan, 'width' | 'height'>; markers: PlanMarker[]; highlightZoneId?: string | null; highlightCell?: string | null; pending?: { x: number; y: number } | null;
+  /** « Localiser » : cases (ou zones entières, `cell: null`) d'un vin, qui clignotent. */
+  locate?: Array<{ zoneId: string; cell: string | null }>;
   suggestions?: PlanSuggestion[]; openSuggestionId?: string | null; onSuggestionClick?: (id: string) => void;
   cellNames?: Record<string, string>; onCellClick?: (code: string) => void; editCells?: EditCells;
   onPlanClick?: (x: number, y: number) => void; onMarkerClick?: (zoneId: string) => void; onCellPick?: (zoneId: string, code: string) => void;
@@ -143,15 +145,17 @@ export function PlanView({ src, plan, markers, highlightZoneId, highlightCell, p
         </span>
       )}
       {markers.filter(hasCells).map((m) => {
-        const highlighted = m.zoneId === highlightZoneId;
+        const zoneLocated = locate?.some((l) => l.zoneId === m.zoneId && l.cell === null) ?? false;
+        const highlighted = m.zoneId === highlightZoneId || zoneLocated;
         const label = `Zone ${m.number} : ${m.name}`;
         return (
           <span key={m.zoneId} className="plan-view__cells" {...(!onMarkerClick && !onCellPick && { role: 'img', 'aria-label': label, 'aria-current': highlighted ? ('true' as const) : undefined })}>
             {Object.entries(m.cellBoxes!).map(([code, [x0, y0, x1, y1]]) => {
               const name = m.cellNames?.[code];
               const current = highlighted && code === highlightCell;
+              const located = locate?.some((l) => l.zoneId === m.zoneId && l.cell === code) ?? false;
               return (
-                <span key={code} className={`plan-view__cell plan-view__zone-cell${highlighted ? ' plan-view__zone-cell--highlight' : ''}${current ? ' plan-view__zone-cell--current' : ''}`}
+                <span key={code} className={`plan-view__cell plan-view__zone-cell${highlighted ? ' plan-view__zone-cell--highlight' : ''}${current ? ' plan-view__zone-cell--current' : ''}${located ? ' plan-view__zone-cell--locate' : ''}`}
                   style={{ left: pct(x0), top: pct(y0), width: pct(x1 - x0), height: pct(y1 - y0) }}>
                   <span className="plan-view__cell-name" aria-hidden="true">{name ?? code}</span>
                   {onCellPick && (
@@ -169,9 +173,10 @@ export function PlanView({ src, plan, markers, highlightZoneId, highlightCell, p
         );
       })}
       {[...markers.filter((m) => !hasCells(m)), ...(pending ? [{ zoneId: '', name: 'Nouveau repère', number: 0, ...pending }] : [])].map((m) => {
-        const highlighted = m.zoneId === '' || m.zoneId === highlightZoneId;
+        const located = locate?.some((l) => l.zoneId === m.zoneId) ?? false;
+        const highlighted = m.zoneId === '' || m.zoneId === highlightZoneId || located;
         const props = {
-          className: `plan-view__marker${highlighted ? ' plan-view__marker--highlight' : ''}`,
+          className: `plan-view__marker${highlighted ? ' plan-view__marker--highlight' : ''}${located ? ' plan-view__marker--locate' : ''}`,
           style: { left: `${m.x * 100}%`, top: `${m.y * 100}%` },
           'aria-label': m.zoneId === '' ? m.name : `Zone ${m.number} : ${m.name}`,
           'aria-current': highlighted ? ('true' as const) : undefined,
@@ -244,6 +249,40 @@ export function ZonePlan({ zoneId, mini }: { zoneId: string; mini?: boolean }) {
       {caption}
       {mini && <button type="button" className="btn btn--link" onClick={() => setOpen(false)}>Réduire le plan</button>}
     </div>
+  );
+}
+
+/**
+ * « Localiser dans la cave » : chaque plan où le vin est rangé, entier, ses cases
+ * (ou ses zones, sans case connue) clignotant ; sous le plan, les endroits en texte.
+ */
+export function WineLocator({ places }: { places: Place[] }) {
+  const data = usePlans(places.some((p) => p.zoneId)).data;
+  if (!data) return null;
+  const located = places.flatMap((p) => {
+    const m = p.zoneId ? data.markers.find((mk) => mk.zoneId === p.zoneId) : undefined;
+    if (!m) return [];
+    const code = cellCodeOf(p.casier ?? null, m.cellNames ?? {})?.trim().toUpperCase() ?? null;
+    return [{ place: p, marker: m, cell: code && m.cellBoxes?.[code] ? code : null }];
+  });
+  const planIds = [...new Set(located.map((l) => l.marker.planId))];
+  return (
+    <>
+      {planIds.map((planId) => {
+        const plan = data.plans.find((p) => p.id === planId);
+        if (!plan) return null;
+        const here = located.filter((l) => l.marker.planId === planId);
+        return (
+          <div key={planId} className="plan-chooser wine-locator">
+            <PlanView src={planImageUrl(plan.id, plan.updatedAt)} plan={plan} markers={data.markers.filter((m) => m.planId === planId)}
+              locate={here.map((l) => ({ zoneId: l.marker.zoneId, cell: l.cell }))} alt={`Plan de la cave : ${plan.name}`} />
+            <ul className="wine-locator__list">
+              {here.map((l) => <li key={l.place.id ?? ''}>{`${l.place.label} · ${l.place.quantity} bouteille${l.place.quantity > 1 ? 's' : ''}`}</li>)}
+            </ul>
+          </div>
+        );
+      })}
+    </>
   );
 }
 

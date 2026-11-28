@@ -6,7 +6,7 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { ZoneDetails } from './LocationFields';
 import { PlanCellPicker } from './PlanCellPicker';
-import { PlaceThumbnail, ZonePlan } from './PlanView';
+import { PlaceThumbnail, WineLocator, ZonePlan } from './PlanView';
 
 /** « · 12 °C » après le libellé d'un endroit dont la zone a une température ; rien sinon. */
 export const zoneTemperature = (zone: Zone | undefined) => (zone?.temperatureC != null ? ` · ${zone.temperatureC}\u00a0°C` : '');
@@ -76,7 +76,7 @@ export function LocationButton({ places, label }: { places: Place[]; label?: str
   const titleId = useId();
   return (
     <>
-      <button type="button" className="wine-head__location" aria-label="Voir l’emplacement" onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
+      <button type="button" className="wine-head__location" aria-label="Localiser dans la cave" onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
         <Icon name="location_on" />{label && <span className="wine-head__place">{label}</span>}
       </button>
       <dialog ref={dialog} className="location-dialog" aria-labelledby={titleId} onClose={() => setOpen(false)}
@@ -86,6 +86,8 @@ export function LocationButton({ places, label }: { places: Place[]; label?: str
           if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close();
         }}>
         <h2 id={titleId} style={{ fontSize: 18, marginTop: 0 }}>Emplacement</h2>
+        {/* D'abord le plan entier, où les bouteilles du vin clignotent ; puis le détail de chaque endroit. */}
+        {open && <WineLocator places={places} />}
         {open && (
           <ul className="locations-list">
             {places.map((p) => <PlaceDetails key={p.id ?? ''} place={p} zone={zones.data?.find((z) => z.id === p.zoneId)} />)}

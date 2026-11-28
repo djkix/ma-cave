@@ -360,3 +360,10 @@ describe('ajuster les cases (editCells)', () => {
     expect(onMove).toHaveBeenCalledWith('C3', 0.3, 0.6);
   });
 });
+
+it('localiser : les cases demandées clignotent, une zone sans case met son repère en évidence', () => {
+  const casier: PlanMarker = { zoneId: 'z3', planId: 'p1', name: 'Casier C', number: 3, x: 0.4, y: 0.3, cellBoxes: { C1: [0.1, 0.1, 0.2, 0.2], C2: [0.2, 0.1, 0.3, 0.2] } };
+  const { container } = render(<PlanView src="/plan.jpg" plan={plan} markers={[...markers, casier]} locate={[{ zoneId: 'z3', cell: 'C2' }, { zoneId: 'z2', cell: null }]} />);
+  expect([...container.querySelectorAll('.plan-view__zone-cell--locate')].map((c) => c.textContent)).toEqual(['C2']);
+  expect(container.querySelector('.plan-view__marker--locate')).toHaveTextContent('2');
+});

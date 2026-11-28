@@ -161,6 +161,7 @@ Le détail complet de chaque écran (règles, messages, API) est dans le
 
 ### 🗺️ Emplacements, zones et plans
 - Emplacement = **zone · casier · position** ; **Ranger / déplacer** depuis la fiche
+- **Localiser dans la cave** : depuis la fiche, l'emplacement du vin ouvre le plan entier où ses cases clignotent (zone en évidence sans case connue), avec la liste des endroits dessous
 - **Emplacement au doigt** : à l'entrée, au déplacement et à la correction du stock, on touche sur la photo du plan la case où est la bouteille (un onglet par plan, cases repérées par l'IA) ; la case s'allume et le nombre de bouteilles déjà rangées s'affiche
 - **Saisir à la main** reste disponible pour une zone sans plan ou une case non repérée
 - **Zones** : nom, indication, **température** (°C, facultative, affichée sur la fiche vin : « Cave 1 · 12 °C »), photo, ordre ; archivées si elles ont servi
