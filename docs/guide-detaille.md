@@ -781,7 +781,7 @@ e-mail) puis une carte par écran, chacune avec son résumé. Dans les Réglages
 leurs écrans (Moi, Ma cave, Journal, Application, À propos), la version de l'application
 (« v2.25.0 ») remplace l'icône en haut à droite :
 
-- **Moi** (`/compte/moi`) : **mes caves** (la sienne et celles où l'on est
+- **Moi** (`/compte/moi`) : **affichage** (thème *Automatique*, qui suit le mode clair ou sombre du téléphone, *Clair* ou *Sombre* ; gardé sur l'appareil, appliqué dès l'ouverture, couleur de la barre du téléphone comprise), **mes caves** (la sienne et celles où l'on est
   invité, avec « Afficher » pour en changer), **installer l'application** sur le
   téléphone (bouton « Installer l'application » quand le navigateur le propose,
   sur Android ; sur iPhone, l'indication *Safari → Partager → Sur l'écran

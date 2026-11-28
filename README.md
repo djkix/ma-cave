@@ -203,6 +203,7 @@ Le détail complet de chaque écran (règles, messages, API) est dans le
 
 ### 📱 PWA et hors ligne
 - **Installable** sur Android et iPhone
+- **Thème sombre** (anthracite) : automatique selon le téléphone, ou imposé clair ou sombre dans *Réglages › Moi › Affichage* (choix gardé sur l'appareil)
 - File locale de **200 photos (200 Mo)**, envoyée au retour du réseau
 - Bandeau **Nouvelle version disponible** avec *Recharger*, jamais de rechargement forcé
 - Version affichée dans **Réglages › À propos** (`2.26.0`, `2.26.0+ab12cd3` pour `latest`)

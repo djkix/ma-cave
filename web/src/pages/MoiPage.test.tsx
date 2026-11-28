@@ -62,3 +62,18 @@ it.each([
   mount();
   expect(await screen.findByText(text)).toBeInTheDocument();
 });
+
+it('affichage : choisir Sombre l’applique et le garde sur l’appareil', async () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
+  mount();
+  const group = await screen.findByRole('radiogroup', { name: 'Thème' });
+  expect(group).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'Automatique' })).toBeChecked();
+  await userEvent.click(screen.getByRole('radio', { name: 'Sombre' }));
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(store.get('theme')).toBe('dark');
+  vi.unstubAllGlobals();
+  delete document.documentElement.dataset.theme;
+});

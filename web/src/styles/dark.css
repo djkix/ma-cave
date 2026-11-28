@@ -1,0 +1,30 @@
+/* Thème sombre (anthracite) : posé par lib/theme.ts sur la racine, selon le téléphone ou le choix de « Moi ». */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #EDE6D6;
+  --color-primary-action: #E9E2D1;
+  --color-primary-action-hover: #D6CFBE;
+  --color-primary-container: #A9C2B4;
+  --color-primary-fixed: #2E3D35;
+  --color-ferronnerie: #E9E2D1;
+  --color-ferronnerie-hover: #D6CFBE;
+  --color-background: #161714;
+  --color-surface: #161714;
+  --color-surface-lowest: #1F201C;
+  --color-surface-container: #2A2B26;
+  --color-surface-container-low: #23241F;
+  --color-surface-container-high: #31322C;
+  --color-outline-variant: #4A4C45;
+  --color-outline-subtle: #33352F;
+  --color-secondary: #A8AA9F;
+  --color-on-surface: #EDE6D6;
+  --color-on-primary: #1B1C19;
+  --color-error: #FFB4AB;
+  --color-error-container: #5C1A16;
+  --color-warning: #F0A77A;
+  --color-warning-container: #4A2A17;
+  --color-success: #A9C2B4;
+  --color-wine-rouge: #8A3432;
+  --map-bg: #1E1F1B; --map-land: #2A2C27; --map-stroke: #454842; --map-ink: #F5EDDC; --map-ink-on-dark: #FFFFFF;
+  --map-0: #2F322D; --map-1: #3E5048; --map-2: #55695F; --map-3: #7E9A8B; --map-4: #B6CCC0;
+}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { LogoutButton } from '../components/AccountScreens';
 import { BottomNav } from '../components/BottomNav';
 import { Button } from '../components/Button';
@@ -6,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { PersonRow } from '../components/PersonRow';
 import { TopBar } from '../components/TopBar';
 import { useInstallPrompt } from '../lib/install-prompt';
+import { readThemePreference, setTheme, ThemePreference } from '../lib/theme';
 import { useCurrentCave } from '../lib/use-current-cave';
 
 function InstallCard() {
@@ -26,6 +28,30 @@ function InstallCard() {
       {state === 'manual' && (
         <p>Ouvrez le menu du navigateur, puis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.</p>
       )}
+    </section>
+  );
+}
+
+const THEMES: Array<{ value: ThemePreference; label: string }> = [
+  { value: 'auto', label: 'Automatique' }, { value: 'light', label: 'Clair' }, { value: 'dark', label: 'Sombre' },
+];
+
+/** Thème de l'affichage, gardé sur cet appareil ; automatique = celui du téléphone. */
+function ThemeCard() {
+  const [pref, setPref] = useState<ThemePreference>(readThemePreference);
+  const choose = (p: ThemePreference) => { setPref(p); setTheme(p); };
+  return (
+    <section className="card">
+      <h2 style={{ fontSize: 18 }}>Affichage</h2>
+      <div role="radiogroup" aria-label="Thème" className="cave-pills">
+        {THEMES.map((t) => (
+          <label key={t.value} className="filter-toggle">
+            <input type="radio" className="visually-hidden" name="theme" value={t.value} checked={pref === t.value} onChange={() => choose(t.value)} />
+            {t.label}
+          </label>
+        ))}
+      </div>
+      <p className="list__meta" style={{ margin: 0 }}>Automatique suit le mode clair ou sombre du téléphone.</p>
     </section>
   );
 }
@@ -62,6 +88,7 @@ export function MoiPage() {
       <TopBar title="Moi" back="/compte" />
       <main className="page">
         <CavesCard />
+        <ThemeCard />
         <InstallCard />
         <LogoutButton variant="dark" />
       </main>

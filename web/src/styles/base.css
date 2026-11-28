@@ -509,12 +509,7 @@ select:focus-visible { outline: 3px solid var(--color-primary-container); outlin
   --map-bg: #FAF3E2; --map-land: #F5EDDC; --map-stroke: #C6C7C0; --map-ink: #1E1C11; --map-ink-on-dark: #FFFFFF;
   --map-0: #F5EDDC; --map-1: #D1E8DB; --map-2: #A9C2B4; --map-3: #6F8A7C; --map-4: #3F423C;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --map-bg: #1E1F1B; --map-land: #2A2C27; --map-stroke: #454842; --map-ink: #F5EDDC; --map-ink-on-dark: #FFFFFF;
-    --map-0: #2F322D; --map-1: #3E5048; --map-2: #55695F; --map-3: #7E9A8B; --map-4: #B6CCC0;
-  }
-}
+/* Carte en thème sombre : voir styles/dark.css. */
 .france-map { background: var(--map-bg); color: var(--map-ink); border: 1px solid var(--color-outline-subtle); border-radius: var(--radius-xl); padding: var(--space-sm); }
 .france-map__svg { display: block; width: 100%; height: auto; }
 .france-map__land { fill: var(--map-land); stroke: var(--map-stroke); stroke-width: 1; stroke-linejoin: round; }
