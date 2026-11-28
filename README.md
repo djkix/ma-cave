@@ -4,7 +4,7 @@
 
 **Cave à vin sans saisie clavier — photo à l'entrée, photo à la sortie, classeur Excel**
 
-[![Version](https://img.shields.io/badge/version-2.53.1-purple?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.54.0-purple?style=for-the-badge)](CHANGELOG.md)
 [![Stack](https://img.shields.io/badge/stack-NestJS_·_React_·_PostgreSQL-blue?style=for-the-badge)](#stack-technique)
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
 
@@ -881,6 +881,16 @@ Une entrée par version publiée, la plus récente en haut. Le détail par commi
 est dans [`CHANGELOG.md`](CHANGELOG.md). **Les 10 dernières versions** sont
 affichées ; le reste est replié sous **Versions antérieures**.
 
+### 2.54.0 — 28 novembre 2026
+
+Publiée ([v2.54.0](https://github.com/djkix/ma-cave/releases/tag/v2.54.0)),
+images `ghcr.io/djkix/ma-cave-api:2.54.0`, `-web:2.54.0` et
+`-sauvegarde:2.54.0`.
+
+**Contre-étiquette** lue dans « À confirmer » (code-barres compris), **thème
+sombre**, **localiser** un vin sur le plan, **climat de la cave** lu dans Home
+Assistant sur l'accueil. Variables `HA_*` à ajouter au `.env`. Aucune migration.
+
 ### 2.53.1 — 27 novembre 2026
 
 Publiée ([v2.53.1](https://github.com/djkix/ma-cave/releases/tag/v2.53.1)),
@@ -968,6 +978,9 @@ images `ghcr.io/djkix/ma-cave-api:2.48.0`, `-web:2.48.0` et
 **L'onglet Cave ouvre l'accueil** (bouton « Voir mes N bouteilles » vers la
 liste) ; **bandeau de mise à jour** en bordeaux. Aucune migration.
 
+<details>
+<summary><strong>Versions antérieures</strong> (2.47.2 → 1.0.0)</summary>
+
 ### 2.47.2 — 4 novembre 2026
 
 Publiée ([v2.47.2](https://github.com/djkix/ma-cave/releases/tag/v2.47.2)),
@@ -977,9 +990,6 @@ images `ghcr.io/djkix/ma-cave-api:2.47.2`, `-web:2.47.2` et
 **Étiquettes lisibles plus rejetées** pour un champ mal formé (relecture seule,
 raison dans les logs) ; **« Corriger le stock »** dans le bloc du stock de la
 fiche. Aucune migration.
-
-<details>
-<summary><strong>Versions antérieures</strong> (2.47.1 → 1.0.0)</summary>
 
 ### 2.47.1 — 4 novembre 2026
 

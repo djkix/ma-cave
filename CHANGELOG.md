@@ -11,6 +11,20 @@ tout premiers lots sont en anglais ; les suivants sont en français.
 
 ## [2.54.0](https://github.com/djkix/ma-cave/compare/v2.53.1...v2.54.0) (2026-11-28)
 
+### Résumé
+
+**Quatre nouveautés.** Dans « À confirmer », « Ajouter le verso » lit la
+contre-étiquette : les champs vides ou peu sûrs sont complétés, sans toucher à
+ce que vous avez corrigé, et le code-barres est décodé sur le téléphone puis
+retenu sur le vin. **Thème sombre** : il suit le téléphone, ou se choisit dans
+Moi. **Localiser** un vin depuis sa fiche montre le plan de la cave, ses cases
+clignotent. **Climat de la cave** : température et humidité lues dans Home
+Assistant (un capteur, cave principale) s'affichent sur l'accueil, en rouge hors
+de la plage idéale. Variables `HA_URL`, `HA_TOKEN`, `HA_TEMPERATURE_ENTITY`,
+`HA_HUMIDITY_ENTITY` (et `CAVE_*_MIN/MAX`, facultatives) à ajouter au `.env`.
+Aucune migration.
+
+### Détail par commit
 
 ### Fonctionnalités
 
