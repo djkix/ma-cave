@@ -173,6 +173,7 @@ Le détail complet de chaque écran (règles, messages, API) est dans le
 - **Ajuster les cases sur le plan** (*Modifier la zone*) : toucher une case puis son endroit, poser les cases oubliées
 
 ### 📊 Statistiques
+- **Climat de la cave** sur l'accueil : température et humidité lues dans **Home Assistant** (capteurs et jeton dans le `.env`, cave principale seulement), en rouge hors de la plage idéale ; relues toutes les 5 minutes
 - **Accueil en chiffres** : tuiles *bouteilles*, *références* et *à boire vite*, puis une **carte de France** réduite (régions colorées selon le nombre de bouteilles, chiffre seulement sur les régions occupées, case « Hors de France », mention « dont N sans région ») ; toucher une région ouvre ses domaines et un lien vers la cave filtrée
 - **Tuiles** : bouteilles, références, **bues dans l'année** (de janvier à aujourd'hui)
 - Rubrique **Stock** ouverte : **anneau des couleurs**, **colonnes par millésime**, régions ; rubriques repliées **Garde et apogée**, **Consommation**, **Palais**, **Valeur et cote** (propriétaire : **valeur au prix d'achat** et **à la cote**) ; les lignes à zéro sont masquées
@@ -738,6 +739,12 @@ Référence : [`.env.example`](.env.example).
 | `GEMINI_MODEL` | Non | Non | Modèle de repli quand la liste de Google est indisponible, Flash ou Lite seulement (défaut `gemini-3.8-flash`) |
 | `GEMINI_MONTHLY_CAP_CENTS` | Non | Non | Plafond mensuel approximatif en centimes (défaut `500`) |
 | `GEMINI_JOURNAL_RETENTION_DAYS` | Non | Non | Conservation du journal des appels Gemini, purgé chaque jour par le worker (défaut `365`, minimum `92`) |
+| `HA_URL` | Non | Non | Adresse de Home Assistant vue du mini-PC (`http://192.168.1.x:8123`) : climat de la cave |
+| `HA_TOKEN` | Non | Oui | Jeton d'accès longue durée de Home Assistant |
+| `HA_TEMPERATURE_ENTITY` | Non | Non | Capteur de température (`sensor.…`) |
+| `HA_HUMIDITY_ENTITY` | Non | Non | Capteur d'humidité (`sensor.…`) |
+| `CAVE_TEMPERATURE_MIN` / `_MAX` | Non | Non | Plage idéale de température (défauts `10` et `16`) |
+| `CAVE_HUMIDITY_MIN` / `_MAX` | Non | Non | Plage idéale d'humidité (défauts `60` et `80`) |
 | `NAS_OPTIONS` | Oui | Non | Options de montage NFS du NAS de sauvegarde : `addr=<IP du NAS>,nfsvers=4.1,soft,timeo=150,retrans=3` |
 | `NAS_CHEMIN` | Oui | Non | Export NFS et dossier de sauvegarde, avec le deux-points : `:/volumeN/<partage>/<dossier>` |
 | `NAS_TYPE` | Non | Non | Type du volume `nas` (défaut `nfs` ; `none` avec `NAS_OPTIONS=bind` pour un dossier local) |

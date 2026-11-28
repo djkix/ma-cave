@@ -212,3 +212,23 @@ it('tant que la cave n’est pas lue, ou si la lecture échoue, les tuiles n’a
   expect(screen.queryByRole('group', { name: /^0 / })).toBeNull();
   expect(screen.getAllByRole('group', { name: /bouteilles|références/ })[0]).toHaveTextContent('…');
 });
+
+describe('climat de la cave', () => {
+  const reading = (value: number, unit: string, min: number, max: number) => ({ value, unit, updatedAt: '2026-11-28T10:00:00Z', min, max, inRange: value >= min && value <= max });
+  it('température et humidité de Home Assistant, en alerte hors de la plage idéale', async () => {
+    vi.spyOn(api, 'getClimate').mockResolvedValue({ temperature: reading(13.4, '°C', 10, 16), humidity: reading(84, '%', 60, 80) });
+    mount();
+    const card = await screen.findByRole('region', { name: 'Climat de la cave' });
+    expect(within(card).getByText('13,4 °C')).toBeInTheDocument();
+    expect(within(card).getByText('84 %')).toBeInTheDocument();
+    expect(within(card).getByText('hors plage (60–80 %)')).toBeInTheDocument();
+    expect(within(card).queryByText(/hors plage \(10/)).toBeNull();
+  });
+  it('sans capteur (non configuré, autre cave) : pas de carte', async () => {
+    const climate = vi.spyOn(api, 'getClimate').mockResolvedValue({ temperature: null, humidity: null });
+    mount();
+    await waitFor(() => expect(climate).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole('region', { name: 'Climat de la cave' })).toBeNull();
+  });
+});

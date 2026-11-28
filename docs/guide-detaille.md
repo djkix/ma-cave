@@ -1134,6 +1134,17 @@ seul champ **Millésime** (année exacte, envoyée aux deux bornes) remplace l'a
 plus *Hors de France*) suivent, avec le même paramètre `region` que la carte de
 l'accueil ; retoucher une pastille l'enlève.
 
+**Climat de la cave (Home Assistant).** Avec `HA_URL`, `HA_TOKEN` et au moins
+un capteur (`HA_TEMPERATURE_ENTITY`, `HA_HUMIDITY_ENTITY`) dans le `.env`,
+l'accueil de la cave principale (celle du premier administrateur) affiche la
+température et l'humidité, sous les tuiles ; une mesure hors de la plage idéale
+(`CAVE_TEMPERATURE_MIN`/`_MAX`, défauts 10–16 °C ; `CAVE_HUMIDITY_MIN`/`_MAX`,
+60–80 %) est en rouge avec « hors plage ». `GET /api/climate` lit l'API REST de
+Home Assistant (`/api/states/<capteur>`, jeton en en-tête, 4 s au plus),
+garde la lecture une minute et renvoie `null` pour un capteur absent,
+indisponible ou injoignable — jamais d'erreur. Les autres caves ne voient rien.
+Aucune alerte n'est envoyée hors de l'application.
+
 **Accueil.** Sous les bandeaux (inscriptions, file hors ligne, analyse, vins à
 confirmer), trois tuiles : *bouteilles* et *références* en stock, et *à boire
 vite* (les bouteilles de la page `/a-boire`, où elle mène). Puis la carte de

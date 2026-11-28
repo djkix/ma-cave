@@ -96,6 +96,7 @@ const ROUTES: Route[] = [
     method: 'GET', path: '/api/producers/:key', kind: 'cave-viewer-read', req: (i) => ({ url: `/api/producers/${encodeURIComponent(i.producerKeyA)}` }),
     foreign: { status: 404, message: 'Domaine introuvable' }, readable: contains('wineA'),
   },
+  { method: 'GET', path: '/api/climate', kind: 'cave-viewer-read', req: () => ({ url: '/api/climate' }), foreign: 'own' },
   { method: 'GET', path: '/api/locations', kind: 'cave-viewer-read', req: () => ({ url: '/api/locations' }), foreign: 'own', readable: contains('locationA') },
   { method: 'GET', path: '/api/caves/current/zones', kind: 'cave-viewer-read', req: () => ({ url: '/api/caves/current/zones' }), foreign: 'own', readable: contains('zoneA') },
   {

@@ -573,6 +573,10 @@ export interface Stats {
   bestRated: StatsRankedWine[];
 }
 export const getStats = () => apiFetch<Stats>('/stats');
+/** Mesure d'un capteur de Home Assistant (cave principale), avec sa plage idéale. */
+export interface ClimateReading { value: number; unit: string; updatedAt: string; min: number; max: number; inRange: boolean }
+export interface Climate { temperature: ClimateReading | null; humidity: ClimateReading | null }
+export const getClimate = () => apiFetch<Climate>('/climate');
 
 /** « Accords vins » : un vin de la cave proposé pour le plat. */
 export interface AccordPick {

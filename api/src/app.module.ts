@@ -22,6 +22,7 @@ import { ReadingQualityModule } from './reading-quality/reading-quality.module';
 import { TraitsModule } from './traits/traits.module';
 import { StatsModule } from './stats/stats.module';
 import { WinesModule } from './wines/wines.module';
+import { ClimateModule } from './climate/climate.module';
 import { ZonesModule } from './zones/zones.module';
 
 // Pas de limitation de débit globale (une liste de cave charge une vignette par vin) : seules les routes coûteuses ou sensibles
@@ -32,6 +33,7 @@ import { ZonesModule } from './zones/zones.module';
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     PrismaModule,
     AuthModule,
+    ClimateModule,
     AdminModule,
     ReadingQualityModule,
     StatsModule,

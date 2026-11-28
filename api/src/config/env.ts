@@ -52,6 +52,16 @@ const schema = z.object({
   VAPID_PRIVATE_KEY: emptyToUndefined(z.string().optional()),
   // Contact transmis aux services push : par défaut WEB_ORIGIN s'il est en https, sinon mailto:admin@example.com.
   VAPID_SUBJECT: emptyToUndefined(z.string().regex(/^(mailto:|https:\/\/)/, 'mailto:… ou https://…').optional()),
+  // Climat de la cave (Home Assistant) : adresse, jeton d'accès longue durée et identifiants des capteurs
+  // (sensor.…). Sans adresse, jeton ou capteur, la fonction est éteinte. Plages idéales réglables.
+  HA_URL: emptyToUndefined(z.string().url().optional()),
+  HA_TOKEN: emptyToUndefined(z.string().min(1).optional()),
+  HA_TEMPERATURE_ENTITY: emptyToUndefined(z.string().regex(/^sensor\.[a-z0-9_]+$/).optional()),
+  HA_HUMIDITY_ENTITY: emptyToUndefined(z.string().regex(/^sensor\.[a-z0-9_]+$/).optional()),
+  CAVE_TEMPERATURE_MIN: z.coerce.number().default(10),
+  CAVE_TEMPERATURE_MAX: z.coerce.number().default(16),
+  CAVE_HUMIDITY_MIN: z.coerce.number().default(60),
+  CAVE_HUMIDITY_MAX: z.coerce.number().default(80),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { AnalysisQueueBanner } from '../components/AnalysisQueueBanner';
 import { BottomNav } from '../components/BottomNav';
 import { BottomSheet } from '../components/BottomSheet';
+import { ClimateCard } from '../components/ClimateCard';
 import { FranceMap, HORS_FRANCE } from '../components/FranceMap';
 import { Icon } from '../components/Icon';
 import { OfflineQueueBanner } from '../components/OfflineQueueBanner';
@@ -48,6 +49,7 @@ export function HomePage() {
         )}
         {/* Chiffres, carte, puis la liste : pour le propriétaire comme pour le membre. */}
         <HomeTiles />
+        <ClimateCard />
         <CaveMap />
         <section className="actions"><CaveLink /></section>
       </main>
