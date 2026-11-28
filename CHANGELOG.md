@@ -9,6 +9,21 @@ Chaque version commence par un résumé rédigé, suivi du détail par commit g�
 automatiquement par release-please à la publication. Les messages de commit des
 tout premiers lots sont en anglais ; les suivants sont en français.
 
+## [2.54.0](https://github.com/djkix/ma-cave/compare/v2.53.1...v2.54.0) (2026-11-28)
+
+
+### Fonctionnalités
+
+* climat de la cave lu dans Home Assistant, sur l'accueil ([d292ce1](https://github.com/djkix/ma-cave/commit/d292ce1f24494c910d6710f95361e5f282026f25))
+* contre-étiquette dans « À confirmer », code-barres lu sur le téléphone ([1efabce](https://github.com/djkix/ma-cave/commit/1efabce715977f03835004c36d105f6f862780ab))
+* **web:** localiser un vin sur le plan, ses cases clignotent ([4d9d3af](https://github.com/djkix/ma-cave/commit/4d9d3afa8274ef17a9386009057e46596448b418))
+* **web:** thème sombre, automatique ou choisi dans Moi ([65d5325](https://github.com/djkix/ma-cave/commit/65d5325d40411bbddd12df102141c5835f35ae9a))
+
+
+### Corrections
+
+* le verso ne remplace plus une correction faite à la main ([48f7544](https://github.com/djkix/ma-cave/commit/48f754469fa1a48164bb5df1fd581b4a59fc0d59))
+
 ## [2.53.1](https://github.com/djkix/ma-cave/compare/v2.53.0...v2.53.1) (2026-11-27)
 
 ### Résumé
