@@ -13,7 +13,8 @@ import { TopBar } from '../components/TopBar';
 import { Icon } from '../components/Icon';
 import { Apogee, ApiError, BulkResult, createMovementsBulk, dismissPhoto, getEntryInbox, getPhotoQueueStatus, LocationInput, PhotoDto, WineColor, WineDraft, WineExtraction } from '../lib/api-client';
 import { apogeeRange } from '../lib/apogee';
-import { extractionToDraft, initialQuantity } from '../lib/extraction-to-draft';
+import { extractionToDraft, initialQuantity, mergeBackReading } from '../lib/extraction-to-draft';
+import { BackLabelButton } from '../components/BackLabelButton';
 import { EMPTY_LOCATION, toLocationInput, useLastLocation } from '../lib/locations';
 
 interface Row {
@@ -272,6 +273,11 @@ export function AConfirmerPage() {
                         <div className="confirm-inset">
                           <EditableField label="Millésime" type="number" value={r.draft.vintage?.toString() ?? ''} confidence={r.confidences.vintage} onChange={(v) => update(r.photoId, { draft: { ...r.draft, vintage: v ? Number(v) : null } })} />
                         </div>
+                        <BackLabelButton photoId={r.photoId} onRead={(back) => {
+                          const merged = mergeBackReading(r.draft, r.confidences, back);
+                          update(r.photoId, { draft: merged.draft, confidences: merged.confidences });
+                          return merged.filled;
+                        }} />
                         <p className="confirm-label">Conditionnement &amp; Nombre</p>
                         <div className="confirm-qty"><QuantityPicker value={r.quantity} detected={r.detected} onChange={(n) => update(r.photoId, { quantity: n })} /></div>
                         <p className="confirm-label">Emplacement suggéré</p>

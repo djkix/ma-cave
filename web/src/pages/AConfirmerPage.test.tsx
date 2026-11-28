@@ -5,6 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import * as api from '../lib/api-client';
 import { AConfirmerPage } from './AConfirmerPage';
 
+// Lecteur de code-barres simulé : jsdom n'a ni caméra ni WebAssembly.
+const detect = vi.fn(async () => [] as Array<{ rawValue: string }>);
+vi.mock('../lib/barcode', () => ({ createDetector: async () => ({ detect }), isEan: (c: string) => /^\d{8,14}$/.test(c) }));
+
 beforeEach(() => {
   vi.spyOn(api, 'getAppellations').mockResolvedValue([]);
   vi.spyOn(api, 'getPhotoQueueStatus').mockResolvedValue({ waiting: 0, oldestWaitingAt: null, lastReason: null, batches: [] });
@@ -405,4 +409,31 @@ it('« En cours d’analyse » : avancement de la rafale en tête', async () => 
   const panel = await section(/En cours d’analyse/);
   expect(await within(panel).findByText('6/8 photos traitées')).toBeInTheDocument();
   expect(within(panel).getByRole('progressbar', { name: 'Lot de photos : 6 sur 8 traitées' })).toBeInTheDocument();
+});
+
+describe('contre-étiquette', () => {
+  const blank = (): api.WineExtraction => ({ ...ext('', 0, null), producer: { value: null, confidence: 0 }, appellation: { value: null, confidence: 0 }, vintage: { value: null, confidence: 0 } });
+  beforeEach(() => vi.stubGlobal('createImageBitmap', vi.fn(async () => ({}))));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('« Ajouter le verso » complète les champs vides et envoie le code-barres décodé sur le téléphone', async () => {
+    detect.mockResolvedValueOnce([{ rawValue: '3760123456784' }]);
+    vi.spyOn(api, 'getEntryInbox').mockResolvedValue(inbox({ toConfirm: [done('p1', blank())] }));
+    const read = vi.spyOn(api, 'readBackLabel').mockResolvedValue({ extraction: ext('Domaine Tempier', 0.9, null), ean: '3760123456784' });
+    renderPage();
+    const input = await screen.findByLabelText('Photographier la contre-étiquette');
+    await userEvent.upload(input, new File(['v'], 'verso.jpg', { type: 'image/jpeg' }));
+    await waitFor(() => expect(read).toHaveBeenCalledWith('p1', expect.any(Blob), '3760123456784'));
+    expect(await screen.findByDisplayValue('Domaine Tempier')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Verso lu : producteur, appellation, millésime complétés · code-barres 3760123456784');
+  });
+
+  it('lecture impossible : message, la fiche reste validable', async () => {
+    vi.spyOn(api, 'getEntryInbox').mockResolvedValue(inbox({ toConfirm: [done('p1', ext('Domaine Sûr', 0.95, null))] }));
+    vi.spyOn(api, 'readBackLabel').mockRejectedValue(new api.ApiError(503, 'Lecture du verso impossible pour le moment, réessayez dans un instant'));
+    renderPage();
+    await userEvent.upload(await screen.findByLabelText('Photographier la contre-étiquette'), new File(['v'], 'verso.jpg', { type: 'image/jpeg' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Lecture du verso impossible pour le moment');
+    expect(screen.getByRole('button', { name: 'Valider ce vin' })).toBeEnabled();
+  });
 });

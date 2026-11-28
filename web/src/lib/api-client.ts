@@ -309,6 +309,13 @@ export function uploadPhoto(file: File | Blob, purpose: 'ENTRY' | 'EXIT' = 'ENTR
 }
 /** Vins de la cave qui portent ce code-barres, millésimes récents d'abord ; vide = code inconnu. */
 export const getWinesByEan = (ean: string) => apiFetch<CaveRow[]>(`/wines/by-ean/${ean}`);
+/** Contre-étiquette d'une fiche à confirmer : lue par Gemini ; `ean` décodé sur le téléphone, retenu sur la photo. */
+export function readBackLabel(photoId: string, file: Blob, ean?: string) {
+  const form = new FormData();
+  form.append('file', file, 'verso.jpg');
+  if (ean) form.append('ean', ean);
+  return apiFetch<{ extraction: WineExtraction; ean: string | null }>(`/photos/${photoId}/back`, { method: 'POST', body: form });
+}
 export const getPhoto = (id: string) => apiFetch<PhotoDto>(`/photos/${id}`);
 
 /** Photos stockées qui attendent encore leur analyse, avec le motif du dernier report. */

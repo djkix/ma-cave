@@ -22,7 +22,7 @@ import { PHOTO_STORAGE_DIR, PhotosService } from './photos.service';
     { provide: PHOTO_STORAGE_DIR, useFactory: () => loadEnv().PHOTO_STORAGE_DIR },
     { provide: EXTRACTION_QUEUE_TOKEN, useFactory: createExtractionQueue },
   ],
-  exports: [PhotosService, EXTRACTION_QUEUE_TOKEN],
+  exports: [PhotosService, EXTRACTION_QUEUE_TOKEN, ImageNormalizationService],
 })
 export class PhotosModule implements OnModuleDestroy {
   constructor(@Inject(EXTRACTION_QUEUE_TOKEN) private readonly queue: Queue<ExtractionJobData>) {}

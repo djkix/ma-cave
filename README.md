@@ -87,6 +87,7 @@ Le détail complet de chaque écran (règles, messages, API) est dans le
 - **Suggestions d'appellations** du référentiel pendant la frappe ; une appellation inconnue reste acceptée, avec un message : la région et l’apogée seront estimées par l’IA (la saisie n'est jamais bloquée)
 - **Valider**, **Tout valider**, **Mettre de côté** ou **Écarter**
 - **Saisir à la main** une photo illisible
+- **Ajouter le verso** d'une fiche à valider : la contre-étiquette, lue par Gemini, complète les champs vides ou peu sûrs (sans toucher aux champs sûrs ni aux corrections) ; son **code-barres**, décodé sur le téléphone, est retenu pour les prochains scans
 - **Rien n'entre en stock** sans validation explicite
 - Chaque fiche montre la **couleur et le format lus** (« Rouge · 75 cl ») et, si l'appellation est reconnue et le millésime lu, l'**apogée estimée** (« À boire entre 2026 et 2034 · estimée »), calculée avec les règles des vins en cave, sans appel Gemini
 

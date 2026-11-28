@@ -430,7 +430,16 @@ revient pourtant dans *À valider*, avec le nombre et le lot du nouvel envoi,
 tant qu'elle n'est pas entrée en stock), *En cours d'analyse* (photos pas
 encore lues, avec le motif d'un report éventuel) et *Lecture impossible*
 (photos en échec, avec *Saisir à la main* vers l'écran de confirmation unitaire
-et *Écarter*). La liste se rafraîchit toutes les 10 s. Rien n'est jamais écrit
+et *Écarter*). Sur une fiche à valider, *Ajouter le verso* photographie la
+contre-étiquette : son code-barres est décodé sur le téléphone (lecteur natif
+ou ZXing), puis l'image part à `POST /api/photos/:id/back` (propriétaire, 10
+par minute), lue par Gemini comme l'étiquette ; un champ vide ou peu sûr
+(confiance sous 70 %) prend la valeur du verso si elle est plus sûre, un champ
+sûr ou corrigé ne bouge pas, et « Verso lu : producteur complété · code-barres
+… » le dit. Le code-barres est retenu sur la photo, donc sur le vin à la
+validation ; le coût de la lecture s'ajoute à celui de la photo ; l'image du
+verso n'est pas gardée. Un échec (Gemini en pause, part de la cave atteinte)
+s'affiche sans bloquer la validation. La liste se rafraîchit toutes les 10 s. Rien n'est jamais écrit
 en stock avant une validation explicite. Les anciennes URL du mode campagne
 (`/entree/campagne` et `/entree/campagne/revue`) redirigent respectivement vers
 la rafale et vers « À confirmer » ; le mode campagne lui-même a disparu,
