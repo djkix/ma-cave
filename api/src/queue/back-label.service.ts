@@ -28,7 +28,7 @@ export class BackLabelService {
   async read(caveId: string, photoId: string, image: Buffer, ean: string | null): Promise<{ extraction: WineExtraction; ean: string | null }> {
     const photo = await this.prisma.photo.findFirst({
       where: { id: photoId, caveId, purpose: 'ENTRY', dismissedAt: null },
-      select: { id: true, ean: true, costCents: true, movements: { select: { id: true }, take: 1 } },
+      select: { id: true, ean: true, movements: { select: { id: true }, take: 1 } },
     });
     if (!photo) throw new NotFoundException('Photo introuvable');
     if (photo.movements.length > 0) throw new ConflictException('Ce vin est déjà entré en stock');
@@ -51,7 +51,14 @@ export class BackLabelService {
     }
     // Le coût du verso s'ajoute à celui de la photo : il compte dans la part de la cave.
     const keepEan = ean && !photo.ean ? { ean } : {};
-    await this.prisma.photo.update({ where: { id: photoId }, data: { costCents: (photo.costCents ?? 0) + result.costCents, ...keepEan } });
+    const after = await this.prisma.photo.update({
+      where: { id: photoId },
+      data: { costCents: { increment: result.costCents }, ...keepEan },
+      select: { movements: { select: { wineId: true }, take: 1 } },
+    });
+    // Vin validé pendant la lecture : la validation n'a pas vu le code-barres, il va au vin ici.
+    const wineId = after.movements[0]?.wineId;
+    if (keepEan.ean && wineId) await this.prisma.wine.updateMany({ where: { id: wineId, ean: null }, data: { ean: keepEan.ean } });
     return { extraction: result.extraction, ean: photo.ean ?? ean ?? null };
   }
 }

@@ -42,4 +42,11 @@ describe('mergeBackReading', () => {
     const confidences = { producer: 0.9, cuvee: 0, appellationRaw: 0.9, vintage: 0.9, color: 0.9, formatCl: 0.9 };
     expect(mergeBackReading(draft, confidences, back).filled).toEqual([]);
   });
+  it('un champ corrigé à la main ne bouge pas, même peu sûr à la lecture', () => {
+    const draft = { producer: 'Tempier', cuvee: '', appellationRaw: 'Bandol', vintage: 2019, color: 'ROUGE' as const, formatCl: 75 };
+    const confidences = { producer: 0.3, cuvee: 0, appellationRaw: 0.4, vintage: 0.9, color: 0.9, formatCl: 0.9 };
+    const r = mergeBackReading(draft, confidences, back, ['producer', 'appellationRaw']);
+    expect(r.draft).toEqual(draft);
+    expect(r.filled).toEqual([]);
+  });
 });

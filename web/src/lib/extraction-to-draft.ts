@@ -33,10 +33,10 @@ const LABEL: Record<keyof WineDraft, string> = {
 /**
  * Lecture de la contre-étiquette fusionnée dans une fiche à confirmer : un champ
  * vide ou peu sûr prend la valeur du verso si elle est plus sûre ; un champ sûr
- * (ou déjà corrigé avec une confiance haute) ne bouge pas. `filled` : les champs
+ * ou corrigé à la main (`touched`) ne bouge pas. `filled` : les champs
  * complétés, pour le dire.
  */
-export function mergeBackReading(draft: WineDraft, confidences: Partial<Record<keyof WineDraft, number>>, back: WineExtraction) {
+export function mergeBackReading(draft: WineDraft, confidences: Partial<Record<keyof WineDraft, number>>, back: WineExtraction, touched: readonly (keyof WineDraft)[] = []) {
   const read = extractionToDraft(back);
   const next = { ...draft };
   const conf = { ...confidences };
@@ -46,7 +46,7 @@ export function mergeBackReading(draft: WineDraft, confidences: Partial<Record<k
     const backConf = read.confidences[key];
     const current = draft[key];
     const empty = current === null || current === undefined || current === '';
-    if (value === null || value === '' || backConf <= (conf[key] ?? 0) || (!empty && (conf[key] ?? 0) >= SURE)) continue;
+    if (touched.includes(key) || value === null || value === '' || backConf <= (conf[key] ?? 0) || (!empty && (conf[key] ?? 0) >= SURE)) continue;
     (next as Record<string, unknown>)[key] = value;
     conf[key] = backConf;
     filled.push(LABEL[key]);

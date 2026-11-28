@@ -28,3 +28,7 @@
   --map-bg: #1E1F1B; --map-land: #2A2C27; --map-stroke: #454842; --map-ink: #F5EDDC; --map-ink-on-dark: #FFFFFF;
   --map-0: #2F322D; --map-1: #3E5048; --map-2: #55695F; --map-3: #7E9A8B; --map-4: #B6CCC0;
 }
+
+/* Numéros des accords : en sombre, vert, orange et rouge deviennent pastel, le chiffre passe en foncé. */
+:root[data-theme="dark"] :is(.moment--A_POINT, .moment--VITE, .moment--PASSE).accord-row__num { color: #1B1C19; }
+:root[data-theme="dark"] :is(.moment--A_POINT, .moment--VITE, .moment--PASSE) + .accord-matrix__num { fill: #1B1C19; }

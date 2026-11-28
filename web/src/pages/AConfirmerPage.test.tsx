@@ -428,6 +428,25 @@ describe('contre-étiquette', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Verso lu : producteur, appellation, millésime complétés · code-barres 3760123456784');
   });
 
+  it('une correction faite à la main, avant ou pendant la lecture, est gardée', async () => {
+    const low = { ...blank(), appellation: { value: 'Bandal', confidence: 0.4 } };
+    vi.spyOn(api, 'getEntryInbox').mockResolvedValue(inbox({ toConfirm: [done('p1', low)] }));
+    let answer!: (v: { extraction: api.WineExtraction; ean: string | null }) => void;
+    vi.spyOn(api, 'readBackLabel').mockReturnValue(new Promise((res) => { answer = res; }));
+    renderPage();
+    const appellation = await screen.findByDisplayValue('Bandal');
+    await userEvent.clear(appellation);
+    await userEvent.type(appellation, 'Bandol rouge');
+    await userEvent.upload(screen.getByLabelText('Photographier la contre-étiquette'), new File(['v'], 'verso.jpg', { type: 'image/jpeg' }));
+    // Pendant la lecture : le millésime est saisi à la main.
+    const vintage = screen.getByLabelText(/Millésime/);
+    await userEvent.type(vintage, '2018');
+    answer({ extraction: { ...ext('Domaine Tempier', 0.9, null), vintage: { value: 2019, confidence: 0.95 } }, ean: null });
+    expect(await screen.findByDisplayValue('Domaine Tempier')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Bandol rouge')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('2018')).toBeInTheDocument();
+  });
+
   it('lecture impossible : message, la fiche reste validable', async () => {
     vi.spyOn(api, 'getEntryInbox').mockResolvedValue(inbox({ toConfirm: [done('p1', ext('Domaine Sûr', 0.95, null))] }));
     vi.spyOn(api, 'readBackLabel').mockRejectedValue(new api.ApiError(503, 'Lecture du verso impossible pour le moment, réessayez dans un instant'));

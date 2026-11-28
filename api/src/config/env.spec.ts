@@ -32,6 +32,12 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ DATABASE_URL: minimal.DATABASE_URL })).toThrow();
   });
 
+  it('plage du climat : ligne vide dans le .env = défaut, pas 0', () => {
+    expect(parseEnv({ ...minimal, CAVE_TEMPERATURE_MIN: '' }).CAVE_TEMPERATURE_MIN).toBe(10);
+    expect(parseEnv({ ...minimal, CAVE_HUMIDITY_MAX: '' }).CAVE_HUMIDITY_MAX).toBe(80);
+    expect(parseEnv({ ...minimal, CAVE_TEMPERATURE_MIN: '8' }).CAVE_TEMPERATURE_MIN).toBe(8);
+  });
+
   it('TRUST_PROXY_HOPS : 2 par défaut (NPM puis nginx du conteneur web), vide = défaut', () => {
     expect(parseEnv(minimal).TRUST_PROXY_HOPS).toBe(2);
     expect(parseEnv({ ...minimal, TRUST_PROXY_HOPS: '' }).TRUST_PROXY_HOPS).toBe(2);

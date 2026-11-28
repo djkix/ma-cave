@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyboardEvent, useEffect, useState } from 'react';
+import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BatchProgressList } from '../components/AnalysisQueueBanner';
 import { Button } from '../components/Button';
@@ -26,6 +26,8 @@ interface Row {
   quantity: number;
   detected: number | null;
   ignored: boolean;
+  /** Champs corrigés à la main : la lecture du verso n'y touche plus. */
+  touched: Array<keyof WineDraft>;
   /** Emplacement saisi ; absent tant qu'on n'y touche pas (pré-rempli avec la dernière entrée rangée). */
   location?: LocationInput;
   /** Couleur et format lus sur l'étiquette (« Rouge · 75 cl »), vide si rien n'a été lu. */
@@ -44,7 +46,7 @@ function readSummary(e: WineExtraction): string {
 function toRow(p: PhotoDto): Row | null {
   if (!p.extraction) return null;
   const { draft, confidences, detectedQuantity } = extractionToDraft(p.extraction);
-  return { photoId: p.id, idempotencyKey: crypto.randomUUID(), draft, confidences, globalConfidence: p.extraction.globalConfidence, quantity: initialQuantity(p.requestedQuantity ?? null, detectedQuantity), detected: detectedQuantity, ignored: false, read: readSummary(p.extraction), apogee: p.apogee ?? null };
+  return { photoId: p.id, idempotencyKey: crypto.randomUUID(), draft, confidences, globalConfidence: p.extraction.globalConfidence, quantity: initialQuantity(p.requestedQuantity ?? null, detectedQuantity), detected: detectedQuantity, ignored: false, touched: [], read: readSummary(p.extraction), apogee: p.apogee ?? null };
 }
 
 function rowProblem(r: Row): string | null {
@@ -121,6 +123,20 @@ export function AConfirmerPage() {
   };
 
   const update = (id: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.photoId === id ? { ...r, ...patch } : r)));
+  // Correction d'un champ, appliquée à la fiche du moment (pas à celle du rendu).
+  const edit = (id: string, patch: Partial<WineDraft>) => setRows((rs) => rs.map((r) => (r.photoId === id
+    ? { ...r, draft: { ...r.draft, ...patch }, touched: [...new Set([...r.touched, ...(Object.keys(patch) as Array<keyof WineDraft>)])] }
+    : r)));
+  // Lecture du verso : elle dure quelques secondes, la fusion part de la fiche à jour.
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const readBack = (id: string, back: WineExtraction): string[] => {
+    const r = rowsRef.current.find((x) => x.photoId === id);
+    if (!r) return [];
+    const merged = mergeBackReading(r.draft, r.confidences, back, r.touched);
+    update(id, { draft: merged.draft, confidences: merged.confidences });
+    return merged.filled;
+  };
   const kept = rows.filter((r) => !r.ignored && rowProblem(r) === null);
   const incomplete = rows.filter((r) => !r.ignored && rowProblem(r) !== null).length;
   const inProgress = (inbox.data?.inProgress ?? []).filter((p) => !handled.has(p.id));
@@ -265,19 +281,15 @@ export function AConfirmerPage() {
                     </div>
                     {!r.ignored && (
                       <>
-                        <EditableField label="Producteur" serif value={r.draft.producer} confidence={r.confidences.producer} onChange={(v) => update(r.photoId, { draft: { ...r.draft, producer: v } })} />
+                        <EditableField label="Producteur" serif value={r.draft.producer} confidence={r.confidences.producer} onChange={(v) => edit(r.photoId, { producer: v })} />
                         <div className="confirm-grid">
-                          <EditableField label="Cuvée" serif value={r.draft.cuvee ?? ''} confidence={r.confidences.cuvee} onChange={(v) => update(r.photoId, { draft: { ...r.draft, cuvee: v } })} />
-                          <EditableField label="Appellation" appellation serif value={r.draft.appellationRaw} confidence={r.confidences.appellationRaw} onChange={(v) => update(r.photoId, { draft: { ...r.draft, appellationRaw: v } })} />
+                          <EditableField label="Cuvée" serif value={r.draft.cuvee ?? ''} confidence={r.confidences.cuvee} onChange={(v) => edit(r.photoId, { cuvee: v })} />
+                          <EditableField label="Appellation" appellation serif value={r.draft.appellationRaw} confidence={r.confidences.appellationRaw} onChange={(v) => edit(r.photoId, { appellationRaw: v })} />
                         </div>
                         <div className="confirm-inset">
-                          <EditableField label="Millésime" type="number" value={r.draft.vintage?.toString() ?? ''} confidence={r.confidences.vintage} onChange={(v) => update(r.photoId, { draft: { ...r.draft, vintage: v ? Number(v) : null } })} />
+                          <EditableField label="Millésime" type="number" value={r.draft.vintage?.toString() ?? ''} confidence={r.confidences.vintage} onChange={(v) => edit(r.photoId, { vintage: v ? Number(v) : null })} />
                         </div>
-                        <BackLabelButton photoId={r.photoId} onRead={(back) => {
-                          const merged = mergeBackReading(r.draft, r.confidences, back);
-                          update(r.photoId, { draft: merged.draft, confidences: merged.confidences });
-                          return merged.filled;
-                        }} />
+                        <BackLabelButton photoId={r.photoId} onRead={(back) => readBack(r.photoId, back)} />
                         <p className="confirm-label">Conditionnement &amp; Nombre</p>
                         <div className="confirm-qty"><QuantityPicker value={r.quantity} detected={r.detected} onChange={(n) => update(r.photoId, { quantity: n })} /></div>
                         <p className="confirm-label">Emplacement suggéré</p>
