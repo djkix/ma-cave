@@ -139,6 +139,23 @@ describe('Comptes', () => {
     expect(within(rowOf('sophie@example.fr')).getByText(/Dernière connexion jamais/)).toBeInTheDocument();
   });
 
+  it('autorise une adresse : compte créé actif, champ vidé, liste relue ; refus de l’api affiché', async () => {
+    vi.spyOn(api, 'getMe').mockResolvedValue(me);
+    const list = vi.spyOn(api, 'getAdminUsers').mockResolvedValue(users);
+    const authorize = vi.spyOn(api, 'authorizeEmail').mockResolvedValue({ id: 'u3', status: 'ACTIVE', cave: { id: 'c3', name: 'Cave de kevin@example.fr' } });
+    mount();
+    const field = await screen.findByLabelText('Autoriser une adresse Google');
+    await userEvent.type(field, ' kevin@example.fr ');
+    await userEvent.click(screen.getByRole('button', { name: 'Autoriser' }));
+    await waitFor(() => expect(authorize).toHaveBeenCalledWith('kevin@example.fr'));
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    expect(field).toHaveValue('');
+    authorize.mockRejectedValueOnce(new api.ApiError(409, 'Un compte existe déjà pour cette adresse'));
+    await userEvent.type(field, 'sophie@example.fr');
+    await userEvent.click(screen.getByRole('button', { name: 'Autoriser' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Un compte existe déjà pour cette adresse');
+  });
+
   it('bloque un compte après confirmation, et rien sans', async () => {
     vi.spyOn(api, 'getMe').mockResolvedValue(me);
     vi.spyOn(api, 'getAdminUsers').mockResolvedValue(users);

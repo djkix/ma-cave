@@ -7,7 +7,7 @@ import { VisionBudgetService } from '../queue/vision-budget.service';
 import { GeminiModelService, fallbackModels } from '../vision/gemini-model.service';
 import { GeminiQuotaService } from '../vision/gemini-quota';
 import { AdminService } from './admin.service';
-import { geminiUsageDaysSchema, updateAdminUserSchema, updateBudgetSchema, updateGeminiQuotaSchema } from './dto';
+import { authorizeEmailSchema, geminiUsageDaysSchema, updateAdminUserSchema, updateBudgetSchema, updateGeminiQuotaSchema } from './dto';
 import { GeminiUsageService } from './gemini-usage.service';
 
 @Controller('admin/users')
@@ -18,6 +18,14 @@ export class AdminController {
   @Get()
   list() {
     return this.admin.listUsers();
+  }
+
+  // Adresse autorisée d'avance : le compte naît actif, avec sa cave.
+  @Post()
+  authorize(@Body() body: unknown) {
+    const parsed = authorizeEmailSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException(parsed.error.issues[0].message);
+    return this.admin.authorizeEmail(parsed.data.email);
   }
 
   @Patch(':id')

@@ -317,6 +317,7 @@ const ROUTES: Route[] = [
 
   // ── Administration ──────────────────────────────────────────────────────────
   { method: 'GET', path: '/api/admin/users', kind: 'admin', req: () => ({ url: '/api/admin/users' }), happy: { status: 200 } },
+  { method: 'POST', path: '/api/admin/users', kind: 'admin', req: () => ({ url: '/api/admin/users', body: { email: 'pas-une-adresse' } }) },
   { method: 'PATCH', path: '/api/admin/users/:id', kind: 'admin', req: (i) => ({ url: `/api/admin/users/${i.pendingUser}`, body: { status: 'BLOCKED' } }) },
   { method: 'POST', path: '/api/admin/users/:id/cave', kind: 'admin', req: (i) => ({ url: `/api/admin/users/${i.noCaveUser}/cave` }) },
   { method: 'GET', path: '/api/admin/registrations', kind: 'admin', req: () => ({ url: '/api/admin/registrations' }), happy: { status: 200, check: contains('pendingUser') } },

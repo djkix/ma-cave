@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { AppUser } from '@prisma/client';
+import { AppUser, Prisma } from '@prisma/client';
 import { adminEmailsFromEnv } from '../auth/admin-emails';
 import { CavesService } from '../caves/caves.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -57,6 +57,30 @@ export class AdminService {
       const cave = await this.caves.createOwnedCave(tx, user);
       return { id: user.id, status: 'ACTIVE' as const, cave: { id: cave.id, name: cave.name } };
     });
+  }
+
+  /**
+   * Autoriser une adresse d'avance : le compte est créé actif, sans compte
+   * Google, avec sa cave ; la première connexion Google de cette adresse s'y
+   * rattache (AuthService.findOrCreateGoogleUser, par adresse). Une inscription
+   * déjà en attente pour cette adresse est simplement validée ; tout autre
+   * compte existant : 409.
+   */
+  async authorizeEmail(email: string) {
+    const existing = await this.prisma.appUser.findUnique({ where: { email }, select: { id: true, status: true } });
+    if (existing?.status === 'PENDING') return this.validateRegistration(existing.id);
+    if (existing) throw new ConflictException('Un compte existe déjà pour cette adresse');
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const user = await tx.appUser.create({ data: { email, status: 'ACTIVE' }, select: { id: true, email: true, displayName: true } });
+        const cave = await this.caves.createOwnedCave(tx, user);
+        return { id: user.id, status: 'ACTIVE' as const, cave: { id: cave.id, name: cave.name } };
+      });
+    } catch (e) {
+      // Deux autorisations simultanées, ou une connexion Google au même instant.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new ConflictException('Un compte existe déjà pour cette adresse');
+      throw e;
+    }
   }
 
   async refuseRegistration(id: string) {

@@ -1215,6 +1215,12 @@ administrateurs, trois onglets : *Comptes* (`/admin/comptes`, ouvert par défaut
   d'inscription), avec *Valider* — le compte devient actif et reçoit sa cave,
   « Cave de {nom affiché ou e-mail} », dont il est propriétaire — et
   *Refuser* — le compte est bloqué.
+- *Comptes* — **Autoriser une adresse Google** : l'adresse saisie (celle que la
+  personne vous a donnée) devient un compte actif avec sa cave, sans attendre
+  d'inscription ; à sa première connexion Google avec cette adresse, elle
+  entre directement. Si cette adresse attendait déjà une validation,
+  l'inscription est validée ; tout autre compte existant est refusé (« Un
+  compte existe déjà pour cette adresse »).
 - *Comptes* — **Notifications** : *Me prévenir des nouvelles inscriptions sur
   cet appareil* demande la permission du navigateur et abonne l'appareil
   (Web Push) ; chaque nouveau compte en attente y fait alors apparaître
@@ -1431,7 +1437,9 @@ Le sous-domaine est public : n'importe quel titulaire d'un compte Google peut
 se connecter, mais son compte reste **en attente de validation** et ne voit
 rien tant qu'un administrateur ne l'a pas validé depuis la section
 *Inscriptions* de `/admin` (ce qui lui crée sa cave). Seules les adresses
-d'`ADMIN_EMAILS` et celles qu'un propriétaire a invitées entrent directement.
+d'`ADMIN_EMAILS`, celles qu'un administrateur a autorisées d'avance
+(*Autoriser une adresse Google*) et celles qu'un propriétaire a invitées
+entrent directement.
 
 La seule façon de désigner un administrateur est la variable `ADMIN_EMAILS` du
 `.env` (adresses séparées par des virgules, en minuscules) : au moins la vôtre,

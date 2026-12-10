@@ -10,6 +10,9 @@ export const updateAdminUserSchema = z
     message: 'Fournir status ou isAdmin',
   });
 
+/** Adresse autorisée d'avance par un administrateur (même règle que l'invitation d'un membre). */
+export { addMemberSchema as authorizeEmailSchema } from '../caves/dto';
+
 export type UpdateAdminUserInput = z.infer<typeof updateAdminUserSchema>;
 
 const INVALID_SHARE = 'La part par cave doit être comprise entre 0 et 1';

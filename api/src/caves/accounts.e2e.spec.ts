@@ -203,6 +203,33 @@ describeIfInfra('comptes, inscriptions et cave courante (HTTP)', () => {
       expect(me.body).toMatchObject({ status: 'ACTIVE', currentCaveId: owned[0].id });
     });
 
+    it('autorise une adresse : compte actif et sa cave, rattaché à la première connexion Google', async () => {
+      const admin = await signedIn(await user({ isAdmin: true }));
+      const email = `auto-${run}@example.test`;
+      const res = await admin.post('/api/admin/users').send({ email: `  ${email.toUpperCase()} ` });
+      expect(res.status).toBe(201);
+      const created = await prisma.appUser.findUniqueOrThrow({ where: { email } });
+      userIds.push(created.id);
+      expect(created).toMatchObject({ status: 'ACTIVE', googleSub: null, isAdmin: false, isBreakGlass: false });
+      expect(await prisma.cave.count({ where: { ownerId: created.id } })).toBe(1);
+
+      // Première connexion Google avec cette adresse : le même compte, toujours actif.
+      const { AuthService } = await import('../auth/auth.service');
+      const logged = await app.get(AuthService).findOrCreateGoogleUser({ sub: `sub-${run}`, email, displayName: 'Kevin' });
+      expect(logged).toMatchObject({ id: created.id, status: 'ACTIVE', googleSub: `sub-${run}`, displayName: 'Kevin' });
+
+      expect((await admin.post('/api/admin/users').send({ email })).status).toBe(409);
+      expect((await admin.post('/api/admin/users').send({ email: 'pas-une-adresse' })).status).toBe(400);
+    });
+
+    it('autorise une adresse déjà inscrite en attente : l’inscription est validée', async () => {
+      const admin = await signedIn(await user({ isAdmin: true }));
+      const pending = await user({ status: 'PENDING' });
+      expect((await admin.post('/api/admin/users').send({ email: pending.email })).status).toBe(201);
+      expect((await prisma.appUser.findUniqueOrThrow({ where: { id: pending.id } })).status).toBe('ACTIVE');
+      expect(await prisma.cave.count({ where: { ownerId: pending.id } })).toBe(1);
+    });
+
     it('refuse une inscription : compte bloqué, sans cave', async () => {
       const admin = await signedIn(await user({ isAdmin: true }));
       const pending = await user({ status: 'PENDING' });

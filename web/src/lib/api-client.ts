@@ -76,6 +76,9 @@ export interface Registration { id: string; email: string; displayName: string |
 export const getRegistrations = () => apiFetch<Registration[]>('/admin/registrations');
 export const validateRegistration = (id: string) =>
   apiFetch<{ id: string; status: 'ACTIVE'; cave: { id: string; name: string } }>(`/admin/registrations/${id}/validate`, { method: 'POST' });
+/** Adresse autorisée d'avance : compte actif et sa cave, rattaché à la première connexion Google. */
+export const authorizeEmail = (email: string) =>
+  apiFetch<{ id: string; status: 'ACTIVE'; cave: { id: string; name: string } }>('/admin/users', { method: 'POST', body: JSON.stringify({ email }) });
 export const refuseRegistration = (id: string) =>
   apiFetch<{ id: string; status: 'BLOCKED' }>(`/admin/registrations/${id}/refuse`, { method: 'POST' });
 export const createUserCave = (userId: string) =>

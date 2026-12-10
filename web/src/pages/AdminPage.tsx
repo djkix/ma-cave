@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FormEvent, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ActionMenu } from '../components/ActionMenu';
 import { BottomNav } from '../components/BottomNav';
@@ -13,7 +14,7 @@ import { NotificationsSection } from '../components/admin/NotificationsSection';
 import { ReadingQualitySection } from '../components/admin/ReadingQualitySection';
 import { RegistrationsSection } from '../components/admin/RegistrationsSection';
 import { VintagesSection } from '../components/admin/VintagesSection';
-import { AdminUser, createUserCave, getAdminUsers, getBackupStatus, getRegistrations, updateAdminUser } from '../lib/api-client';
+import { AdminUser, authorizeEmail, createUserCave, getAdminUsers, getBackupStatus, getRegistrations, updateAdminUser } from '../lib/api-client';
 import { useMe } from '../lib/use-current-cave';
 
 const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -86,11 +87,27 @@ function AccountsCard({ meId }: { meId: string }) {
     onMutate: (): void => update.reset(),
     onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['admin', 'users'] }), qc.invalidateQueries({ queryKey: ['me'] })]),
   });
-  const rowError = (update.error ?? createCave.error) as Error | null;
+  const [email, setEmail] = useState('');
+  const authorize = useMutation({
+    mutationFn: (address: string) => authorizeEmail(address),
+    onMutate: (): void => { update.reset(); createCave.reset(); },
+    onSuccess: () => { setEmail(''); return qc.invalidateQueries({ queryKey: ['admin', 'users'] }); },
+  });
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) authorize.mutate(email.trim());
+  };
+  const rowError = (update.error ?? createCave.error ?? authorize.error) as Error | null;
 
   return (
     <section className="card">
       <h2 style={{ fontSize: 18 }}>Comptes</h2>
+      <p className="list__meta">Une adresse autorisée n’attend pas de validation : à sa première connexion Google, le compte est déjà actif, avec sa cave.</p>
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', marginBottom: 'var(--space-md)' }}>
+        <label className="field__label" htmlFor="authorize-email">Autoriser une adresse Google</label>
+        <input id="authorize-email" type="email" inputMode="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <button type="submit" className="btn btn--primary" disabled={!email.trim() || authorize.isPending}>Autoriser</button>
+      </form>
       {rowError && <p role="alert" className="text-error">{rowError.message}</p>}
       {users.isError && <p role="alert" className="text-error">{(users.error as Error).message}</p>}
       <div className="list">
