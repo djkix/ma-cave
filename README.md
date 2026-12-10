@@ -4,7 +4,7 @@
 
 **Cave à vin sans saisie clavier — photo à l'entrée, photo à la sortie, classeur Excel**
 
-[![Version](https://img.shields.io/badge/version-2.54.0-purple?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.55.0-purple?style=for-the-badge)](CHANGELOG.md)
 [![Stack](https://img.shields.io/badge/stack-NestJS_·_React_·_PostgreSQL-blue?style=for-the-badge)](#stack-technique)
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
 
@@ -882,6 +882,16 @@ Une entrée par version publiée, la plus récente en haut. Le détail par commi
 est dans [`CHANGELOG.md`](CHANGELOG.md). **Les 10 dernières versions** sont
 affichées ; le reste est replié sous **Versions antérieures**.
 
+### 2.55.0 — 10 décembre 2026
+
+Publiée ([v2.55.0](https://github.com/djkix/ma-cave/releases/tag/v2.55.0)),
+images `ghcr.io/djkix/ma-cave-api:2.55.0`, `-web:2.55.0` et
+`-sauvegarde:2.55.0`.
+
+**Autoriser une adresse Google** d'avance dans *Administration › Comptes* : le
+compte entre directement à sa première connexion, avec sa cave. Aucune
+migration.
+
 ### 2.54.0 — 28 novembre 2026
 
 Publiée ([v2.54.0](https://github.com/djkix/ma-cave/releases/tag/v2.54.0)),
@@ -970,6 +980,9 @@ images `ghcr.io/djkix/ma-cave-api:2.48.1`, `-web:2.48.1` et
 **Accords** : le plat venu d'une fiche ne reste plus dans l'adresse. Aucune
 migration.
 
+<details>
+<summary><strong>Versions antérieures</strong> (2.48.0 → 1.0.0)</summary>
+
 ### 2.48.0 — 5 novembre 2026
 
 Publiée ([v2.48.0](https://github.com/djkix/ma-cave/releases/tag/v2.48.0)),
@@ -978,9 +991,6 @@ images `ghcr.io/djkix/ma-cave-api:2.48.0`, `-web:2.48.0` et
 
 **L'onglet Cave ouvre l'accueil** (bouton « Voir mes N bouteilles » vers la
 liste) ; **bandeau de mise à jour** en bordeaux. Aucune migration.
-
-<details>
-<summary><strong>Versions antérieures</strong> (2.47.2 → 1.0.0)</summary>
 
 ### 2.47.2 — 4 novembre 2026
 

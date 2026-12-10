@@ -11,6 +11,15 @@ tout premiers lots sont en anglais ; les suivants sont en français.
 
 ## [2.55.0](https://github.com/djkix/ma-cave/compare/v2.54.0...v2.55.0) (2026-12-10)
 
+### Résumé
+
+**Autoriser une adresse Google d'avance.** Dans *Administration › Comptes*,
+l'administrateur saisit l'adresse qu'on lui a donnée : le compte est créé
+actif, avec sa cave, et la première connexion Google de cette adresse y entre
+directement, sans validation. Une inscription déjà en attente pour l'adresse
+est validée. Aucune migration.
+
+### Détail par commit
 
 ### Fonctionnalités
 
