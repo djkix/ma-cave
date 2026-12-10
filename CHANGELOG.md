@@ -9,6 +9,13 @@ Chaque version commence par un résumé rédigé, suivi du détail par commit g�
 automatiquement par release-please à la publication. Les messages de commit des
 tout premiers lots sont en anglais ; les suivants sont en français.
 
+## [2.55.0](https://github.com/djkix/ma-cave/compare/v2.54.0...v2.55.0) (2026-12-10)
+
+
+### Fonctionnalités
+
+* autoriser une adresse Google d'avance depuis l'administration ([5e68d47](https://github.com/djkix/ma-cave/commit/5e68d4700580fcec9d919941a10109481869ed98))
+
 ## [2.54.0](https://github.com/djkix/ma-cave/compare/v2.53.1...v2.54.0) (2026-11-28)
 
 ### Résumé
